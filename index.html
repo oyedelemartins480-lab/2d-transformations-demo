@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D transformations</title>
+<style>
+  body{font:16px system-ui;margin:0 auto;max-width:640px;padding:16px}
+  canvas{width:100%;border:1px solid #ccc} label{display:flex;gap:8px;margin:6px 0} input{flex:1}
+</style>
+<h1>2D transformations</h1>
+<canvas id="c" width="600" height="400"></canvas>
+<div id="controls"></div>
+<pre id="m"></pre>
+<script src="transform.js"></script>
+<script>
+  const fields = {tx:[-200,200,0], ty:[-150,150,0], angle:[-180,180,0], sx:[0.2,3,1], sy:[0.2,3,1], shear:[-1.5,1.5,0]};
+  for (const [name,[min,max,value]] of Object.entries(fields))
+    controls.insertAdjacentHTML('beforeend', `<label>${name}<input id="${name}" type="range" min="${min}" max="${max}" step="0.05" value="${value}"></label>`);
+  const shape = [[-60,-40],[60,-40],[60,40],[0,80],[-60,40]];
+  const g = c.getContext('2d');
+  function draw() {
+    const v = Object.fromEntries(Object.keys(fields).map(k => [k, +document.getElementById(k).value]));
+    const M = compose(translate(v.tx, v.ty), rotate(v.angle), shear(v.shear), scale(v.sx, v.sy));
+    g.clearRect(0,0,600,400);
+    for (const [points, colour] of [[shape,'#bbb'], [shape.map(p => apply(M,p)),'#5b3df0']]) {
+      g.beginPath();
+      points.forEach(([x,y]) => g.lineTo(300+x, 200+y));
+      g.closePath(); g.strokeStyle = colour; g.lineWidth = 3; g.stroke();
+    }
+    m.textContent = M.map(r => r.map(n => n.toFixed(2).padStart(8)).join('')).join('\n');
+  }
+  controls.oninput = draw; draw();
+</script>
